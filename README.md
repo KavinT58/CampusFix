@@ -5,6 +5,7 @@ CampusFix is a full-stack campus issue reporting platform that helps students su
 ## Features
 
 - Student registration and login with JWT authentication
+- Student-specific sign-in and department selection during registration
 - Protected dashboard routes
 - Complaint creation with category and priority
 - Complaint search and status filtering
@@ -12,7 +13,7 @@ CampusFix is a full-stack campus issue reporting platform that helps students su
 - Student complaint deletion
 - Staff/admin complaint review and status updates
 - MongoDB-backed persistent storage
-- Responsive desktop and mobile interface
+- Responsive sketchbook-inspired sign-in, dashboard, and complaint-reporting interface
 - API validation and role-based authorization
 
 ## Technologies

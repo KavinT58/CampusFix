@@ -1,51 +1,42 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { ArrowLeft, ArrowRight, Check, CircleHelp, ClipboardPenLine, Wrench } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import API from "../services/api";
+
+const initialForm = {
+  title: "",
+  description: "",
+  category: "",
+  priority: "Medium"
+};
 
 function RaiseComplaint() {
   const navigate = useNavigate();
-
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    category: "",
-    priority: "Medium"
-  });
-
+  const [formData, setFormData] = useState(initialForm);
   const [message, setMessage] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+  const handleChange = (event) => {
+    setFormData({ ...formData, [event.target.name]: event.target.value });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setLoading(true);
     setMessage("");
+    setIsSuccess(false);
 
     try {
       await API.post("/complaints", formData);
-
-      setMessage("Complaint submitted successfully!");
-
-      setFormData({
-        title: "",
-        description: "",
-        category: "",
-        priority: "Medium"
-      });
-
-      setTimeout(() => {
-        navigate("/dashboard");
-      }, 1500);
-
-    } catch (error) {
+      setMessage("Your report is in. The campus team can take it from here.");
+      setIsSuccess(true);
+      setFormData(initialForm);
+      window.setTimeout(() => navigate("/dashboard"), 1400);
+    } catch (requestError) {
       setMessage(
-        error.response?.data?.message || "Failed to submit complaint."
+        requestError.response?.data?.message ||
+          "Couldn't send your report. Check your connection and try again."
       );
     } finally {
       setLoading(false);
@@ -53,135 +44,122 @@ function RaiseComplaint() {
   };
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      background: "#f1f5f9",
-      padding: "40px 20px"
-    }}>
-      <div style={{
-        maxWidth: "650px",
-        margin: "auto",
-        background: "white",
-        padding: "35px",
-        borderRadius: "12px",
-        boxShadow: "0 4px 15px rgba(0,0,0,0.08)"
-      }}>
-        <h2 style={{ color: "#1e293b", marginBottom: "10px" }}>
-          Raise a Complaint
-        </h2>
+    <main className="report-page">
+      <header className="report-topbar">
+        <Link className="brand-lockup report-brand" to="/dashboard">
+          <span className="brand-mark"><Wrench size={19} /></span>
+          <span>Campus<span className="brand-light">Fix</span></span>
+        </Link>
+        <Link className="report-back" to="/dashboard"><ArrowLeft size={16} /> Back to dashboard</Link>
+      </header>
 
-        <p style={{ color: "#64748b", marginBottom: "25px" }}>
-          Report your campus issue. Our team will work to resolve it.
-        </p>
+      <div className="report-content">
+        <section className="report-intro">
+          <span className="eyebrow"><span className="eyebrow-dot" /> LET'S GET IT SORTED</span>
+          <h1>What's not<br />working <span>today?</span></h1>
+          <p>Tell us what’s going on. We’ll make sure your campus team has the details to get started.</p>
+          <div className="report-promise">
+            <span className="promise-icon"><Check size={16} /></span>
+            <span><strong>Every report matters.</strong><br />You can track updates from your dashboard.</span>
+          </div>
+          <div className="report-doodle" aria-hidden="true">
+            <div className="doodle-circle"><ClipboardPenLine size={48} strokeWidth={1.4} /></div>
+            <span className="doodle-star">✳</span>
+            <span className="doodle-spark">✦</span>
+            <span className="doodle-line" />
+          </div>
+        </section>
 
-        {message && (
-          <p style={{
-            padding: "12px",
-            background: "#dcfce7",
-            color: "#166534",
-            borderRadius: "6px"
-          }}>
-            {message}
-          </p>
-        )}
+        <section className="report-card">
+          <div className="report-card-heading">
+            <div className="report-card-icon"><ClipboardPenLine size={20} /></div>
+            <div>
+              <span className="form-kicker">NEW CAMPUS REPORT</span>
+              <h2>Give us the details</h2>
+            </div>
+          </div>
+          <p className="report-card-copy">A little context helps the right team get on it sooner.</p>
 
-        <form onSubmit={handleSubmit}>
-          <label>Complaint Title</label>
-          <input
-            type="text"
-            name="title"
-            value={formData.title}
-            onChange={handleChange}
-            placeholder="Enter complaint title"
-            required
-            style={inputStyle}
-          />
+          {message && (
+            <div className={`form-alert ${isSuccess ? "form-success" : ""}`} role={isSuccess ? "status" : "alert"}>
+              {message}
+            </div>
+          )}
 
-          <label>Description</label>
-          <textarea
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-            placeholder="Describe your issue"
-            rows="5"
-            required
-            style={inputStyle}
-          />
+          <form className="report-form" onSubmit={handleSubmit}>
+            <label htmlFor="complaint-title">What needs fixing?</label>
+            <input
+              id="complaint-title"
+              type="text"
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+              placeholder="e.g. Projector in Room 204 won't turn on"
+              maxLength={120}
+              required
+            />
+            <span className="field-hint">Keep it short and easy to recognize.</span>
 
-          <label>Category</label>
-          <select
-            name="category"
-            value={formData.category}
-            onChange={handleChange}
-            required
-            style={inputStyle}
-          >
-            <option value="">Select Category</option>
-            <option value="Electrical">Electrical</option>
-            <option value="Water Supply">Water Supply</option>
-            <option value="Classroom">Classroom</option>
-            <option value="Network">Network</option>
-            <option value="Maintenance">Maintenance</option>
-            <option value="Hostel">Hostel</option>
-            <option value="Other">Other</option>
-          </select>
+            <label htmlFor="complaint-description">Tell us a bit more</label>
+            <textarea
+              id="complaint-description"
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              placeholder="Where is it? When did it start? Anything else that might help?"
+              rows={5}
+              maxLength={2000}
+              required
+            />
+            <span className="field-hint char-count">{formData.description.length}/2000</span>
 
-          <label>Priority</label>
-          <select
-            name="priority"
-            value={formData.priority}
-            onChange={handleChange}
-            style={inputStyle}
-          >
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-          </select>
+            <div className="report-form-grid">
+              <div>
+                <label htmlFor="complaint-category">Issue type</label>
+                <select
+                  id="complaint-category"
+                  name="category"
+                  value={formData.category}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">Choose a category</option>
+                  <option value="Electrical">Electrical</option>
+                  <option value="Network">Wi-Fi &amp; Network</option>
+                  <option value="Classroom">Classroom</option>
+                  <option value="Maintenance">Maintenance</option>
+                  <option value="Hostel">Hostel</option>
+                  <option value="Water Supply">Water supply</option>
+                  <option value="Other">Something else</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="complaint-priority">How urgent?</label>
+                <select
+                  id="complaint-priority"
+                  name="priority"
+                  value={formData.priority}
+                  onChange={handleChange}
+                >
+                  <option value="Low">Low — when possible</option>
+                  <option value="Medium">Medium — soon</option>
+                  <option value="High">High — urgent</option>
+                </select>
+              </div>
+            </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            style={buttonStyle}
-          >
-            {loading ? "Submitting..." : "Submit Complaint"}
-          </button>
-        </form>
+            <button className="auth-submit report-submit" type="submit" disabled={loading}>
+              {loading ? "Sending your report..." : "Send campus report"}
+              {!loading && <ArrowRight size={18} />}
+            </button>
+          </form>
 
-        <button
-          onClick={() => navigate("/dashboard")}
-          style={{
-            ...buttonStyle,
-            background: "#64748b",
-            marginTop: "12px"
-          }}
-        >
-          Back to Dashboard
-        </button>
+          <div className="report-privacy"><CircleHelp size={15} /> Your report is shared with authorized campus staff.</div>
+        </section>
       </div>
-    </div>
+      <footer className="report-footer">© 2026 CAMPUSFIX <span>BETTER CAMPUS, ONE FIX AT A TIME.</span></footer>
+    </main>
   );
 }
-
-const inputStyle = {
-  width: "100%",
-  padding: "12px",
-  marginTop: "8px",
-  marginBottom: "20px",
-  border: "1px solid #cbd5e1",
-  borderRadius: "6px",
-  boxSizing: "border-box",
-  fontSize: "15px"
-};
-
-const buttonStyle = {
-  width: "100%",
-  padding: "13px",
-  background: "#2563eb",
-  color: "white",
-  border: "none",
-  borderRadius: "6px",
-  fontSize: "16px",
-  cursor: "pointer"
-};
 
 export default RaiseComplaint;
