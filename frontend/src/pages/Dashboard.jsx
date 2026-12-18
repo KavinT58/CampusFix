@@ -77,7 +77,7 @@ function Dashboard() {
     .map((part) => part[0])
     .join("")
     .slice(0, 2)
-    .toUpper();
+    .toUpperCase();
 
   const updateStatus = async (complaintId, status) => {
     try {

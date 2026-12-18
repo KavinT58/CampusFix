@@ -76,6 +76,8 @@ npm run dev
 
 Open `http://localhost:5173`.
 
+The API client defaults to `http://localhost:5000`. Copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_URL` if the backend runs at a different address. The backend accepts local Vite origins on `localhost` and `127.0.0.1`; set `CLIENT_URL` to the exact frontend origin for a deployed frontend.
+
 ## Testing
 
 Run the frontend build and lint checks:
